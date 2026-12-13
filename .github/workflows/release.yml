@@ -90,10 +90,30 @@ jobs:
         if: always()
         run: rm -f "${RUNNER_TEMP}/release.jks"
 
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          OUT="${RUNNER_TEMP}/release-notes.md"
+          if [ -f CHANGELOG.md ]; then
+            awk -v tag="$TAG" '
+              $0 ~ "^## \\[" tag "\\]" { found=1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md > "$OUT"
+          fi
+          if [ -s "$OUT" ]; then
+            echo "body_path=${OUT}" >> "$GITHUB_OUTPUT"
+            cat "$OUT"
+          else
+            echo "body_path=" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: Z Touch ${{ github.ref_name }}
+          body_path: ${{ steps.notes.outputs.body_path }}
           generate_release_notes: true
           files: |
             dist/ZTouch-${{ github.ref_name }}.apk

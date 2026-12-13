@@ -20,9 +20,9 @@ android {
         file(keystorePath).exists()
 
     val releaseVersionName = providers.environmentVariable("ZTOUCH_VERSION_NAME").orNull
-        ?.takeIf { it.isNotBlank() } ?: "1.0.0"
+        ?.takeIf { it.isNotBlank() } ?: "1.0.1"
     val releaseVersionCode = providers.environmentVariable("ZTOUCH_VERSION_CODE").orNull
-        ?.toIntOrNull() ?: 10000
+        ?.toIntOrNull() ?: 10001
 
     defaultConfig {
         applicationId = "dev.forbesii.ztouch"
