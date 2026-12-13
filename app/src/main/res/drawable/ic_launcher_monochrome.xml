@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Pressing vertical capsule -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48.70,39.68 A5.30,5.30 0 0,1 59.30,39.68 L59.30,52.66 A5.30,5.30 0 0,1 48.70,52.66 Z" />
+    <!-- Curved dipping glass front wall -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M23.63,58.43 L23.63,61.75 C23.63,62.46 24.18,62.70 25.21,62.70 L39.45,62.70 C45.46,62.70 47.99,67.13 54.00,67.13 C60.01,67.13 62.54,62.70 68.55,62.70 L82.79,62.70 C83.82,62.70 84.37,62.46 84.37,61.75 L84.37,58.43 C84.37,58.83 83.90,59.06 82.79,59.06 L68.55,59.06 C62.54,59.06 60.01,63.49 54.00,63.49 C47.99,63.49 45.46,59.06 39.45,59.06 L25.21,59.06 C24.10,59.06 23.63,58.83 23.63,58.43 Z" />
+    <!-- Upper glass perspective rim wings -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24.4,57.4 L29.3,50.5 Q30.3,49.1 32.2,49.1 L44.6,49.1"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M63.4,49.1 L75.8,49.1 Q77.7,49.1 78.7,50.5 L83.6,57.4"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Impact ripple arcs flanking the capsule base -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44.4,54.8 C42.8,56.1 43.2,58.0 46.2,59.2"
+        android:strokeWidth="2.1"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M63.6,54.8 C65.2,56.1 64.8,58.0 61.8,59.2"
+        android:strokeWidth="2.1"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+</vector>

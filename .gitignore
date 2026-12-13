@@ -1,0 +1,31 @@
+# Gradle & Android Studio
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Kotlin / Java
+.kotlin/
+*.hprof
+hs_err_pid*
+
+# Builds & Signing
+*.apk
+*.aab
+*.ap_
+*.dex
+*.jks
+*.keystore
+!gradle/wrapper/gradle-wrapper.jar
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
