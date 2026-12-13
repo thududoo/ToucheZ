@@ -49,7 +49,7 @@ data class CalibrationResult(
             idlePressureThresholdHpa = (noise * 4.5).coerceIn(0.08, 0.25),
             idleSlopeThresholdHpaPerSec = (noise * 14.0).coerceIn(0.25, 0.85),
             idleWindowRangeHpa = (noise * 5.0).coerceIn(0.08, 0.30),
-            touchQuietPressureHpa = (noise * 2.0).coerceIn(0.03, 0.12),
+            touchQuietPressureHpa = (noise * 0.9).coerceIn(0.015, 0.045),
             touchResidualBleedTauSec = (tauSec * 0.45).coerceIn(0.12, 0.60),
             baselineGateHpa = (noise * 4.5).coerceIn(0.08, 0.28),
             baselineStillnessRangeHpa = (noise * 5.0).coerceIn(0.08, 0.30),

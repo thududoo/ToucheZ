@@ -277,7 +277,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_IDLE_RANGE = "idle_range"
         private const val KEY_IDLE_SETTLE = "idle_settle"
         private const val KEY_IDLE_BLEED_TAU = "idle_bleed_tau"
-        private const val KEY_TOUCH_QUIET_DP = "touch_quiet_dp"
+        private const val KEY_TOUCH_QUIET_DP = "touch_quiet_dp_v2"
         private const val KEY_LIGHT_REST_FRAC = "light_rest_frac"
         private const val KEY_POST_RELEASE_FRAC = "post_release_frac"
         private const val KEY_TOUCH_RESIDUAL_TAU = "touch_residual_tau"

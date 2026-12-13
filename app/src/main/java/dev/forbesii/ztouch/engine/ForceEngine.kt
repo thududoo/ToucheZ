@@ -243,15 +243,25 @@ class ForceEngine(
         val idleSlope = idleStats?.robustSlope ?: rawDpDt
         val idleSlopeAbs = abs(idleSlope)
         val idleMeanDp = if (idleStats != null) idleStats.mean - baselineTracker.baselineHpa else dp
+        val ySlope300 = idleSlope + idleMeanDp / tau
+
+        val touchQuietStats = history.statsOver(timestampSec, TOUCH_QUIET_WINDOW_SEC, minSamples = 6)
+        val touchQuietMeanDp = if (touchQuietStats != null) {
+            touchQuietStats.mean - baselineTracker.baselineHpa
+        } else {
+            dp
+        }
+        val touchQuietRange = touchQuietStats?.range ?: Double.POSITIVE_INFINITY
+        val touchQuietSlopeAbs = abs(touchQuietStats?.robustSlope ?: rawDpDt)
 
         var touchIsQuiet = false
-        val touchQuietRangeCap = max(0.08, config.idleWindowRangeHpa * 0.94)
-        val touchQuietSlopeCap = max(0.10, config.idleSlopeThresholdHpaPerSec * 0.56)
+        val touchQuietRangeCap = max(0.06, min(0.12, config.idleWindowRangeHpa * 0.75))
+        val touchQuietSlopeCap = max(0.08, min(0.18, config.idleSlopeThresholdHpaPerSec * 0.40))
         val releasePulseThresholdHpa = max(0.12, config.deadzoneHpa * 2.5)
         if (touchContact.activePointers > 0) {
-            if (abs(idleMeanDp) < config.touchQuietPressureHpa &&
-                idleRange < touchQuietRangeCap &&
-                idleSlopeAbs < touchQuietSlopeCap
+            if (abs(touchQuietMeanDp) < config.touchQuietPressureHpa &&
+                touchQuietRange < touchQuietRangeCap &&
+                touchQuietSlopeAbs < touchQuietSlopeCap
             ) {
                 touchQuietElapsed += dt
                 if (touchQuietElapsed >= TOUCH_QUIET_DURATION_SEC) {
@@ -267,9 +277,7 @@ class ForceEngine(
             touchQuietElapsed = 0.0
         }
 
-        if (!touchIsQuiet) {
-            integrator += 0.5 * (dp + prevDp) * dt
-        }
+        integrator += 0.5 * (dp + prevDp) * dt
         prevDp = dp
 
         var yRaw = dp + integrator / tau
@@ -286,16 +294,6 @@ class ForceEngine(
                 yRaw = 0.0
             }
 
-            if (touchIsQuiet && abs(dp) <= config.deadzoneHpa) {
-                val deltaB = baselineTracker.updateIdle(pressureHpa, dt, config)
-                if (deltaB != 0.0) {
-                    dp = pressureHpa - baselineTracker.baselineHpa
-                    prevDp = dp
-                    integrator += tau * deltaB
-                    yRaw = dp + integrator / tau
-                }
-            }
-
             val refHpaForTouch = currentRefHpa()
             val lightRestPeakCapHpa = max(LIGHT_REST_MIN_PEAK_HPA, config.lightRestPeakRefFraction * refHpaForTouch)
             val lightRestLevelCapHpa = max(LIGHT_REST_MIN_LEVEL_HPA, LIGHT_REST_LEVEL_REF_FRACTION * refHpaForTouch)
@@ -304,11 +302,17 @@ class ForceEngine(
             val isLightRest = touchIsQuiet &&
                 touchPeakX < lightRestPeakCapHpa &&
                 yRaw < lightRestLevelCapHpa
+            val releaseStopped = touchIsQuiet || (
+                dp <= POST_RELEASE_MAX_DP_HPA &&
+                    ySlope300 > POST_RELEASE_MIN_Y_SLOPE_HPA_PER_SEC &&
+                    ySlope300 < POST_RELEASE_MAX_SETTLED_Y_SLOPE_HPA_PER_SEC &&
+                    (dp > POST_RELEASE_ACTIVE_DP_HPA || idleSlope > POST_RELEASE_RECOVERING_SLOPE_HPA_PER_SEC)
+                )
             val inResidualBand = sawReleasePulse &&
                 touchPeakX >= lightRestPeakCapHpa &&
                 yRaw < POST_RELEASE_PEAK_FRACTION * touchPeakX &&
                 yRaw < residualCapHpa &&
-                (touchIsQuiet || (dp <= config.touchQuietPressureHpa && yRawSlope < POST_RELEASE_MAX_Y_SLOPE_HPA_PER_SEC))
+                releaseStopped
 
             if (inResidualBand) {
                 releaseSettledElapsed += dt
@@ -395,7 +399,7 @@ class ForceEngine(
                         state = EngineState.IDLE
                     } else if (state == EngineState.RECOVERING &&
                         yRaw > 0.0 &&
-                        dp <= config.touchQuietPressureHpa &&
+                        dp <= POST_RELEASE_MAX_DP_HPA &&
                         yRawSlope < POST_RELEASE_MAX_Y_SLOPE_HPA_PER_SEC
                     ) {
                         val targetI = -tau * dp
@@ -415,8 +419,10 @@ class ForceEngine(
         if (state == EngineState.IDLE) {
             yLowPass = yRaw
         } else {
-            val releaseLpDpThreshold = config.deadzoneHpa * 1.25
-            val lpTau = if (yRaw < yLowPass && (dp < -releaseLpDpThreshold || isPostReleaseResidual)) {
+            val fastReleaseRecovering =
+                (dp < -FAST_RELEASE_DP_HPA && idleSlope > FAST_RELEASE_RECOVERY_SLOPE_HPA_PER_SEC) ||
+                    (dp < -DEEP_RELEASE_DP_HPA && yRaw < DEEP_RELEASE_Y_CAP_HPA)
+            val lpTau = if (yRaw < yLowPass && (fastReleaseRecovering || isPostReleaseResidual)) {
                 max(config.releaseLpTauSec, 1e-3)
             } else {
                 tau
@@ -593,7 +599,8 @@ class ForceEngine(
         private const val FAST_SLOPE_WINDOW_SEC = 0.125
         private const val IDLE_WINDOW_SEC = 0.30
         private const val INITIAL_TOUCH_UP_ELAPSED_SEC = 10.0
-        private const val TOUCH_QUIET_DURATION_SEC = 0.20
+        private const val TOUCH_QUIET_WINDOW_SEC = 0.45
+        private const val TOUCH_QUIET_DURATION_SEC = 0.35
         private const val LIGHT_REST_MIN_PEAK_HPA = 0.42
         private const val LIGHT_REST_MIN_LEVEL_HPA = 0.28
         private const val LIGHT_REST_LEVEL_REF_FRACTION = 0.10
@@ -601,6 +608,15 @@ class ForceEngine(
         private const val POST_RELEASE_PEAK_FRACTION = 0.18
         private const val POST_RELEASE_MAX_Y_SLOPE_HPA_PER_SEC = 0.85
         private const val POST_RELEASE_SETTLE_SEC = 0.12
+        private const val POST_RELEASE_MAX_DP_HPA = 0.06
+        private const val POST_RELEASE_MIN_Y_SLOPE_HPA_PER_SEC = -0.28
+        private const val POST_RELEASE_MAX_SETTLED_Y_SLOPE_HPA_PER_SEC = 0.65
+        private const val POST_RELEASE_ACTIVE_DP_HPA = -0.12
+        private const val POST_RELEASE_RECOVERING_SLOPE_HPA_PER_SEC = 0.15
+        private const val FAST_RELEASE_DP_HPA = 0.15
+        private const val FAST_RELEASE_RECOVERY_SLOPE_HPA_PER_SEC = 0.20
+        private const val DEEP_RELEASE_DP_HPA = 0.60
+        private const val DEEP_RELEASE_Y_CAP_HPA = 0.35
         private const val REPRESS_Y_SLOPE_HPA_PER_SEC = 1.2
     }
 }

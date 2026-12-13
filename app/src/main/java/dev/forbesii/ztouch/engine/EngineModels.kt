@@ -46,7 +46,7 @@ data class EngineConfig(
     val idleWindowRangeHpa: Double = 0.16,
     val idleSettleDurationSec: Double = 0.15,
     val idleBleedTauSec: Double = 0.35,
-    val touchQuietPressureHpa: Double = 0.06,
+    val touchQuietPressureHpa: Double = 0.025,
     val lightRestPeakRefFraction: Double = 0.12,
     val postReleaseResidualRefFraction: Double = 0.20,
     val touchResidualBleedTauSec: Double = 0.25,

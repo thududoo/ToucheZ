@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Random
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
 
@@ -469,5 +470,150 @@ class ForceEngineTest {
             "Half-eased hold must stay flat in 105..140 without bleeding down (min=$minHalf, max=$maxHalf)",
             minHalf >= 105 && maxHalf <= 140
         )
+    }
+
+    @Test
+    fun slowReleaseFromHardPressDoesNotDropToZeroEarly() {
+        val samples = generateMockTwoPoleTrace(
+            durationSec = 9.0,
+            alphaPress = 0.90,
+            alphaRel = 0.90,
+            asymRelScale = 1.0,
+            noiseStd = 0.0
+        ) { t ->
+            when {
+                t < 1.5 -> 0.0
+                t < 1.8 -> smoothRamp(t, 1.5, 1.8, 0.0, 4.0)
+                t < 3.3 -> 4.0
+                t < 7.3 -> 4.0 * (1.0 - (t - 3.3) / 4.0)
+                else -> 0.0
+            }
+        }
+
+        val engine = ForceEngine(EngineConfig())
+        var f65 = -1
+        var f67 = -1
+        var f69 = -1
+        var f82 = -1
+
+        for ((t, p) in samples) {
+            engine.updateTouch(
+                if (t >= 1.45) TouchContact(1, 0.5f, 0.5f) else TouchContact(0, 0.5f, 0.5f)
+            )
+            val snap = engine.onPressureSample(t, p)
+            if (t in 6.48..6.52) f65 = snap.force255
+            if (t in 6.68..6.72) f67 = snap.force255
+            if (t in 6.88..6.92) f69 = snap.force255
+            if (t in 8.18..8.22) f82 = snap.force255
+        }
+
+        assertTrue("Force at t=6.5s (true ~32/255) must stay in 24..44 (was $f65)", f65 in 24..44)
+        assertTrue("Force at t=6.7s (true ~23/255) must stay in 15..35 (was $f67)", f67 in 15..35)
+        assertTrue("Force at t=6.9s (true ~14/255) must stay in 7..25 (was $f69)", f69 in 7..25)
+        assertEquals("Force after full release at t=8.2s must settle to 0", 0, f82)
+    }
+
+    @Test
+    fun verySlowPressAndReleaseTracksWithoutBeingWipedByTouchQuiet() {
+        val samples = generateMockTwoPoleTrace(
+            durationSec = 16.0,
+            alphaPress = 0.90,
+            alphaRel = 0.90,
+            asymRelScale = 1.0,
+            noiseStd = 0.0
+        ) { t ->
+            when {
+                t < 1.5 -> 0.0
+                t < 7.5 -> 0.8 * (t - 1.5) / 6.0
+                t < 8.5 -> 0.8
+                t < 14.5 -> 0.8 * (1.0 - (t - 8.5) / 6.0)
+                else -> 0.0
+            }
+        }
+
+        val engine = ForceEngine(EngineConfig())
+        var touchStartBaseline = Double.NaN
+        var maxBaselineDriftWhileTouching = 0.0
+        var holdPeak = 0
+        var f120 = -1
+        var f155 = -1
+
+        for ((t, p) in samples) {
+            val touching = t >= 1.45
+            engine.updateTouch(
+                if (touching) TouchContact(1, 0.5f, 0.5f) else TouchContact(0, 0.5f, 0.5f)
+            )
+            val snap = engine.onPressureSample(t, p)
+            if (touching && t >= 1.50) {
+                if (touchStartBaseline.isNaN()) {
+                    touchStartBaseline = snap.baselineHpa
+                } else {
+                    maxBaselineDriftWhileTouching = max(
+                        maxBaselineDriftWhileTouching,
+                        abs(snap.baselineHpa - touchStartBaseline)
+                    )
+                }
+            }
+            if (t in 7.5..8.5) holdPeak = max(holdPeak, snap.force255)
+            if (t in 11.98..12.02) f120 = snap.force255
+            if (t in 15.48..15.52) f155 = snap.force255
+        }
+
+        assertTrue(
+            "Baseline must remain frozen while touching (drift=$maxBaselineDriftWhileTouching)",
+            maxBaselineDriftWhileTouching <= 1e-9
+        )
+        assertTrue("Very slow press peak during hold must be in 27..39 (was $holdPeak)", holdPeak in 27..39)
+        assertTrue("Mid-release at t=12.0s (true ~11/255) must stay in 6..18 (was $f120)", f120 in 6..18)
+        assertEquals("Force after full release at t=15.5s must settle to 0", 0, f155)
+    }
+
+    @Test
+    fun rawData5SlowPressBuildsForceWithoutBaselineDrag() {
+        val samples = loadCsv("RawData5_slowpressrelease.csv")
+        val engine = ForceEngine(EngineConfig())
+
+        var ev1BaseStart = Double.NaN
+        var ev2BaseStart = Double.NaN
+        var maxBaselineDriftWhileTouching = 0.0
+        var ev1Peak = 0
+        var ev2Peak = 0
+
+        for ((t, p) in samples) {
+            val inEvent1 = t in 3.5..18.5
+            val inEvent2 = t in 27.0..50.0
+            engine.updateTouch(
+                if (inEvent1 || inEvent2) TouchContact(1, 0.5f, 0.5f) else TouchContact(0, 0.5f, 0.5f)
+            )
+            val snap = engine.onPressureSample(t, p)
+            if (inEvent1) {
+                if (ev1BaseStart.isNaN()) {
+                    ev1BaseStart = snap.baselineHpa
+                } else {
+                    maxBaselineDriftWhileTouching = max(
+                        maxBaselineDriftWhileTouching,
+                        abs(snap.baselineHpa - ev1BaseStart)
+                    )
+                }
+            } else if (inEvent2) {
+                if (ev2BaseStart.isNaN()) {
+                    ev2BaseStart = snap.baselineHpa
+                } else {
+                    maxBaselineDriftWhileTouching = max(
+                        maxBaselineDriftWhileTouching,
+                        abs(snap.baselineHpa - ev2BaseStart)
+                    )
+                }
+            }
+            if (t in 3.5..11.0) ev1Peak = max(ev1Peak, snap.force255)
+            if (t in 27.0..36.0) ev2Peak = max(ev2Peak, snap.force255)
+        }
+
+        assertTrue(
+            "Baseline must remain frozen during both RawData5 events (drift=$maxBaselineDriftWhileTouching)",
+            maxBaselineDriftWhileTouching <= 1e-9
+        )
+        assertTrue("Event 1 slow press peak must reach >= 25 (was $ev1Peak)", ev1Peak >= 25)
+        assertTrue("Event 2 slow press peak must reach >= 25 (was $ev2Peak)", ev2Peak >= 25)
     }
 }

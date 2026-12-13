@@ -552,9 +552,9 @@ private fun AdvancedEngineParametersCard(
                     )
                     SliderSetting(
                         title = "Touch Quiet Gate (± ΔP)",
-                        valueText = String.format(Locale.US, "±%.2f hPa", config.touchQuietPressureHpa),
+                        valueText = String.format(Locale.US, "±%.3f hPa", config.touchQuietPressureHpa),
                         value = config.touchQuietPressureHpa.toFloat(),
-                        range = 0.02f..0.20f,
+                        range = 0.01f..0.15f,
                         onValueChange = { v -> onUpdateConfig { it.copy(touchQuietPressureHpa = v.toDouble()) } }
                     )
                     SliderSetting(
