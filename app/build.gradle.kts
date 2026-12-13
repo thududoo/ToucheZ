@@ -9,19 +9,49 @@ android {
         version = release(37)
     }
 
+    val keystorePath = providers.environmentVariable("ZTOUCH_KEYSTORE_PATH").orNull
+    val keystorePassword = providers.environmentVariable("ZTOUCH_KEYSTORE_PASSWORD").orNull
+    val keyAliasName = providers.environmentVariable("ZTOUCH_KEY_ALIAS").orNull
+    val keyPasswordValue = providers.environmentVariable("ZTOUCH_KEY_PASSWORD").orNull
+    val hasReleaseSigning = !keystorePath.isNullOrBlank() &&
+        !keystorePassword.isNullOrBlank() &&
+        !keyAliasName.isNullOrBlank() &&
+        !keyPasswordValue.isNullOrBlank() &&
+        file(keystorePath).exists()
+
+    val releaseVersionName = providers.environmentVariable("ZTOUCH_VERSION_NAME").orNull
+        ?.takeIf { it.isNotBlank() } ?: "1.0.0"
+    val releaseVersionCode = providers.environmentVariable("ZTOUCH_VERSION_CODE").orNull
+        ?.toIntOrNull() ?: 10000
+
     defaultConfig {
         applicationId = "dev.forbesii.ztouch"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = releaseVersionCode
+        versionName = releaseVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = keyAliasName
+                keyPassword = keyPasswordValue
+            }
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

@@ -8,6 +8,10 @@
   <strong>Barometric 3D Touch for modern water-resistant Android phones.</strong>
 </p>
 
+<p align="center">
+  <a href="https://github.com/thududoo/Z-Touch/releases">Download Latest APK (GitHub Releases)</a>
+</p>
+
 Most modern water-resistant phones are partially airtight and already include a built-in barometer (`Sensor.TYPE_PRESSURE`). Pressing on the display flexes the glass slightly inward, compressing the internal air volume and creating a short-lived pressure spike before air leaks out through vents and seals. **Z Touch** reconstructs sustained relative touch force (`0–255`), detects bezel squeezes, and drives 3D Touch-style interactions (Peek & Pop, Quick Actions, cursor trackpad, and pressure-sensitive creative controls) without requiring dedicated screen force hardware.
 
 ---
@@ -91,6 +95,8 @@ app/src/main/java/dev/forbesii/ztouch/
 ---
 
 ## Requirements & Building
+
+Pre-built signed APKs are published on [GitHub Releases](https://github.com/thududoo/Z-Touch/releases).
 
 - **Android Studio** (or Android SDK CLI tools)
 - **JDK 17+**

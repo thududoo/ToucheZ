@@ -1,5 +1,7 @@
 package dev.forbesii.ztouch.ui.screens
 
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -642,11 +644,29 @@ private fun AdvancedEngineParametersCard(
 private fun AboutLicenseCard() {
     var showFullLicense by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val versionName = remember(context) {
+        runCatching {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(
+                    context.packageName,
+                    PackageManager.PackageInfoFlags.of(0)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0)
+            }
+            info.versionName.orEmpty()
+        }.getOrDefault("")
+    }
 
     SettingsSectionCard("About & License") {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Z Touch · Barometric Force Touch",
+                text = if (versionName.isNotBlank()) {
+                    "Z Touch v$versionName · Barometric Force Touch"
+                } else {
+                    "Z Touch · Barometric Force Touch"
+                },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
