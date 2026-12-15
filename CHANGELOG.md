@@ -18,4 +18,4 @@
 ## [v1.0.0] - 2026-12-12
 
 ### Added
-- Initial open-source GPLv3 release of **Z Touch** with 2-pole leak & transient force reconstruction, 5-point spatial stiffness calibration, adaptive baseline tracking, bezel squeeze detection, Material You UI, and signed GitHub Release APK workflow.
+- Initial open-source GPLv3 release of **ToucheZ** (formerly Z Touch) with 2-pole leak & transient force reconstruction, 5-point spatial stiffness calibration, adaptive baseline tracking, bezel squeeze detection, Material You UI, and signed GitHub Release APK workflow.

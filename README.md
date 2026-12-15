@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp" width="120" height="120" alt="Z Touch App Icon" />
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp" width="120" height="120" alt="ToucheZ App Icon" />
 </p>
 
-<h1 align="center">Z Touch</h1>
+<h1 align="center">ToucheZ</h1>
 
 <p align="center">
   <strong>Barometric 3D Touch for modern water-resistant Android phones.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/thududoo/Z-Touch/releases">Download Latest APK (GitHub Releases)</a>
+  <a href="https://github.com/thududoo/ToucheZ/releases">Download Latest APK (GitHub Releases)</a>
 </p>
 
-Most modern water-resistant phones are partially airtight and already include a built-in barometer (`Sensor.TYPE_PRESSURE`). Pressing on the display flexes the glass slightly inward, compressing the internal air volume and creating a short-lived pressure spike before air leaks out through vents and seals. **Z Touch** reconstructs sustained relative touch force (`0–255`), detects bezel squeezes, and drives 3D Touch-style interactions (Peek & Pop, Quick Actions, cursor trackpad, and pressure-sensitive creative controls) without requiring dedicated screen force hardware.
+Most modern water-resistant phones are partially airtight and already include a built-in barometer (`Sensor.TYPE_PRESSURE`). Pressing on the display flexes the glass slightly inward, compressing the internal air volume and creating a short-lived pressure spike before air leaks out through vents and seals. **ToucheZ** reconstructs sustained relative touch force (`0–255`), detects bezel squeezes, and drives 3D Touch-style interactions (Peek & Pop, Quick Actions, cursor trackpad, and pressure-sensitive creative controls) without requiring dedicated screen force hardware.
 
 ---
 
@@ -37,7 +37,7 @@ A second-stage lead-lag transient filter (`TransientAlphaMap`) compensates for f
 Display glass flexes more easily near the center than near rigid corners and edges. A smooth 5-point 2D surface $g(u, v)$ maps normalized screen coordinates $(u, v) \in [0, 1]^2$ to local stiffness so pressing corners or center yields consistent relative `0–255` output.
 
 ### 3. Adaptive Baseline Tracking (`BaselineTracker`)
-Barometer baselines slowly drift with weather and HVAC pressure changes and include quantization noise. Z Touch offers four modes (`Static`, `Moving Avg`, `Pre-Touch 500ms`, and default `Hybrid`) using windowed robust linear regression over `PressureHistory`:
+Barometer baselines slowly drift with weather and HVAC pressure changes and include quantization noise. ToucheZ offers four modes (`Static`, `Moving Avg`, `Pre-Touch 500ms`, and default `Hybrid`) using windowed robust linear regression over `PressureHistory`:
 - Slow drift is absorbed only when pressure stays flat (`IDLE` slope & range thresholds).
 - Large step shifts (such as climbing stairs or switching rooms) re-lock after stillness.
 - Optional quiet-validated pre-touch snapping refreshes $P_0$ just before touch-down while protecting rapid double-taps from biasing ongoing leak tails.
@@ -71,7 +71,7 @@ Squeezing the side rails bows the frame in the opposite direction of a screen pr
 ## Project Structure
 
 ```text
-app/src/main/java/dev/forbesii/ztouch/
+app/src/main/java/dev/forbesii/touchez/
 ├── MainActivity.kt                      # Edge-to-edge host, touch interception, bottom navigation
 ├── engine/                              # Pure-Kotlin DSP & state machines (JVM-testable)
 │   ├── BaselineTracker.kt               # Static / Gated EMA / Pre-Touch 500ms / Hybrid trackers
@@ -96,7 +96,7 @@ app/src/main/java/dev/forbesii/ztouch/
 
 ## Requirements & Building
 
-Pre-built signed APKs are published on [GitHub Releases](https://github.com/thududoo/Z-Touch/releases).
+Pre-built signed APKs are published on [GitHub Releases](https://github.com/thududoo/ToucheZ/releases).
 
 - **Android Studio** (or Android SDK CLI tools)
 - **JDK 17+**
@@ -119,7 +119,7 @@ Build debug APK and run Android lint:
 
 ## Known Physical Limitations
 
-Because Z Touch infers force from ambient chassis pressure rather than a dedicated strain gauge:
+Because ToucheZ infers force from ambient chassis pressure rather than a dedicated strain gauge:
 - Non-waterproof or heavily vented devices may have a leak constant $\tau$ too short to reconstruct steady holds cleanly.
 - Fast external pressure changes (elevators, doors slamming in small rooms, airplanes, wind gusts on vents) will trigger transient spikes until baseline tracking re-locks.
 
@@ -135,6 +135,6 @@ This is an **AI-assisted project**. Credit to **Google Gemini** for helping desi
 
 Copyright © 2026 Forbesii Du.
 
-Z Touch is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ToucheZ is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License v3.0](LICENSE) for full details.

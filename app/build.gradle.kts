@@ -4,28 +4,28 @@ plugins {
 }
 
 android {
-    namespace = "dev.forbesii.ztouch"
+    namespace = "dev.forbesii.touchez"
     compileSdk {
         version = release(37)
     }
 
-    val keystorePath = providers.environmentVariable("ZTOUCH_KEYSTORE_PATH").orNull
-    val keystorePassword = providers.environmentVariable("ZTOUCH_KEYSTORE_PASSWORD").orNull
-    val keyAliasName = providers.environmentVariable("ZTOUCH_KEY_ALIAS").orNull
-    val keyPasswordValue = providers.environmentVariable("ZTOUCH_KEY_PASSWORD").orNull
+    val keystorePath = providers.environmentVariable("TOUCHEZ_KEYSTORE_PATH").orNull
+    val keystorePassword = providers.environmentVariable("TOUCHEZ_KEYSTORE_PASSWORD").orNull
+    val keyAliasName = providers.environmentVariable("TOUCHEZ_KEY_ALIAS").orNull
+    val keyPasswordValue = providers.environmentVariable("TOUCHEZ_KEY_PASSWORD").orNull
     val hasReleaseSigning = !keystorePath.isNullOrBlank() &&
         !keystorePassword.isNullOrBlank() &&
         !keyAliasName.isNullOrBlank() &&
         !keyPasswordValue.isNullOrBlank() &&
         file(keystorePath).exists()
 
-    val releaseVersionName = providers.environmentVariable("ZTOUCH_VERSION_NAME").orNull
+    val releaseVersionName = providers.environmentVariable("TOUCHEZ_VERSION_NAME").orNull
         ?.takeIf { it.isNotBlank() } ?: "1.0.1"
-    val releaseVersionCode = providers.environmentVariable("ZTOUCH_VERSION_CODE").orNull
+    val releaseVersionCode = providers.environmentVariable("TOUCHEZ_VERSION_CODE").orNull
         ?.toIntOrNull() ?: 10001
 
     defaultConfig {
-        applicationId = "dev.forbesii.ztouch"
+        applicationId = "dev.forbesii.touchez"
         minSdk = 31
         targetSdk = 37
         versionCode = releaseVersionCode

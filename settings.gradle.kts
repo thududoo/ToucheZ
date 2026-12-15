@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Z Touch"
+rootProject.name = "ToucheZ"
 include(":app")
  
